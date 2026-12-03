@@ -122,9 +122,27 @@
 
 <style>
   .theme-toggle {
+    /* 亮色：沿用 AboutMenu 中 .cv 按钮的配色 */
+    --btn-bg: #d92323;
+    --btn-fg: #f6f4ef;
+    --btn-shadow: #0d0d0d;
+    --btn-hover-bg: #ef3b3b;
+    --btn-hover-fg: #f6f4ef;
+    --btn-hover-shadow: #0d0d0d;
+
     display: inline-flex;
     align-items: center;
     margin-left: 12px;
+  }
+
+  :global(.theme-dark) .theme-toggle {
+    /* 暗色：白底红影，呼应深色主题里的按钮 */
+    --btn-bg: #f6f4ef;
+    --btn-fg: #0d0d0d;
+    --btn-shadow: #e60012;
+    --btn-hover-bg: #e60012;
+    --btn-hover-fg: #ffffff;
+    --btn-hover-shadow: #f6f4ef;
   }
 
   .theme-button {
@@ -136,11 +154,12 @@
     height: 42px;
     padding: 0;
     cursor: pointer;
-    background: var(--dd-yellow);
-    color: var(--dd-ink);
-    border: 2px solid var(--dd-ink);
-    box-shadow: 0.2rem 0.2rem 0 var(--dd-pink);
-    transform: skewX(-10deg);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    font-family: var(--font-family-display);
+    border: 0;
+    box-shadow: 5px 5px 0 var(--btn-shadow);
+    transform: skewX(-8deg) rotate(-1deg);
     transition:
       transform 0.18s ease,
       box-shadow 0.18s ease,
@@ -149,49 +168,32 @@
   }
 
   .theme-button:hover {
-    background: var(--dd-pink);
-    color: var(--p5-white);
-    box-shadow: 0.3rem 0.3rem 0 var(--dd-ink);
-    transform: translate(-0.06rem, -0.06rem) skewX(-10deg);
+    background: var(--btn-hover-bg);
+    color: var(--btn-hover-fg);
+    box-shadow: 7px 7px 0 var(--btn-hover-shadow);
+    transform: translate(-2px, -2px) skewX(-8deg) rotate(-1deg);
   }
 
   .theme-button:focus-visible {
-    outline: 3px solid var(--p5-red);
-    outline-offset: 3px;
+    outline: 3px solid var(--btn-shadow);
+    outline-offset: 4px;
   }
 
   .theme-button svg {
     width: 20px;
     height: 20px;
-    transform: skewX(10deg);
+    transform: rotate(1deg) skewX(8deg);
     animation: icon-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   @keyframes icon-pop {
     from {
-      transform: skewX(10deg) rotate(-100deg) scale(0.4);
+      transform: rotate(1deg) skewX(8deg) rotate(-100deg) scale(0.4);
       opacity: 0;
     }
     to {
-      transform: skewX(10deg) rotate(0deg) scale(1);
+      transform: rotate(1deg) skewX(8deg) rotate(0deg) scale(1);
       opacity: 1;
     }
-  }
-
-  :global(.theme-dark) .theme-button {
-    background: var(--p5-white);
-    color: var(--p5-black);
-    border-color: var(--p5-red);
-    box-shadow: 0.2rem 0.2rem 0 var(--p5-red);
-  }
-
-  :global(.theme-dark) .theme-button:hover {
-    background: var(--p5-red);
-    color: var(--p5-white);
-    box-shadow: 0.3rem 0.3rem 0 var(--p5-white);
-  }
-
-  :global(.theme-dark) .theme-button:focus-visible {
-    outline-color: var(--p5-white);
   }
 </style>

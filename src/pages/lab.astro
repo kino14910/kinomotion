@@ -1,0 +1,18 @@
+---
+import Carousel from '@/components/Carousel.svelte'
+import HorizontalScroll from '@/components/HorizontalScroll.svelte'
+import WavyLines from '@/components/WavyLines.svelte'
+import Welcome from '@/components/Welcome.svelte'
+import { SITE_DESCRIPTION } from '@/consts'
+import Layout from '@/layouts/Layout.astro'
+
+const title = 'Lab'
+const description = SITE_DESCRIPTION
+---
+
+<Layout title={title} description={description}>
+  <Welcome client:load />
+  <HorizontalScroll client:load />
+  <Carousel client:visible />
+  <WavyLines client:visible />
+</Layout>

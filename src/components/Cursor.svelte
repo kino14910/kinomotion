@@ -1,135 +1,97 @@
 <script>
-  let x = $state(-100)
-  let y = $state(-100)
+  let el = $state(null)
   let visible = $state(false)
-  let active = $state(false)
-  let pressed = $state(false)
+  let link = $state(false)
 
   $effect(() => {
-    if (!window.matchMedia('(pointer: fine)').matches) return
+    if (
+      !window.matchMedia('(pointer: fine)').matches ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return
+    }
 
+    document.body.classList.add('cursor-on')
+
+    let x = -100
+    let y = -100
+    let frame = 0
+    let last = 0
     let raf
-    let tx = -100
-    let ty = -100
-    let cx = -100
-    let cy = -100
-    let running = false
-
-    function tick() {
-      cx += (tx - cx) * 0.18
-      cy += (ty - cy) * 0.18
-      x = cx
-      y = cy
-      if (Math.abs(tx - cx) > 0.05 || Math.abs(ty - cy) > 0.05) {
-        raf = requestAnimationFrame(tick)
-      } else {
-        running = false
-      }
-    }
-
-    function wake() {
-      if (!running) {
-        running = true
-        raf = requestAnimationFrame(tick)
-      }
-    }
 
     function onMove(e) {
-      tx = e.clientX
-      ty = e.clientY
+      x = e.clientX
+      y = e.clientY
       visible = true
       const target = e.target
-      active =
+      link =
         target instanceof Element &&
-        !!target.closest('a, button, [role="button"], input, textarea, select, label, .poker, .poker-top')
-      wake()
+        !!target.closest('a, button, [role="button"], input, textarea, select, label, .poker')
     }
 
     function onLeave() {
       visible = false
     }
 
-    function onDown() {
-      pressed = true
-    }
-
-    function onUp() {
-      pressed = false
+    function tick(ts) {
+      if (ts - last >= 50) {
+        frame = (frame + 1) % 30
+        last = ts
+        if (el) el.style.backgroundPosition = `${-frame * 48}px 0`
+      }
+      if (el) el.style.transform = `translate(${x}px, ${y}px)`
+      raf = requestAnimationFrame(tick)
     }
 
     window.addEventListener('mousemove', onMove, { passive: true })
     document.documentElement.addEventListener('mouseleave', onLeave)
-    window.addEventListener('mousedown', onDown)
-    window.addEventListener('mouseup', onUp)
+    raf = requestAnimationFrame(tick)
 
     return () => {
       cancelAnimationFrame(raf)
+      document.body.classList.remove('cursor-on')
       window.removeEventListener('mousemove', onMove)
       document.documentElement.removeEventListener('mouseleave', onLeave)
-      window.removeEventListener('mousedown', onDown)
-      window.removeEventListener('mouseup', onUp)
     }
   })
 </script>
 
 <div
-  class={['cursor', { visible, active, pressed }]}
-  style:--x="{x}px"
-  style:--y="{y}px"
+  bind:this={el}
+  class:visible
+  class:link
+  class="cursor"
   aria-hidden="true"
->
-  <div class="cursor-ring"></div>
-  <div class="cursor-dot"></div>
-</div>
+></div>
 
 <style>
+  :global(body.cursor-on),
+  :global(body.cursor-on *) {
+    cursor: none !important;
+  }
+
   .cursor {
     position: fixed;
     top: 0;
     left: 0;
+    width: 48px;
+    height: 48px;
     z-index: 10000;
     pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    mix-blend-mode: difference;
+    display: none;
+    background-repeat: no-repeat;
+    background-position: 0 0;
+    background-image: url('/cursors/normal.png');
+    margin: -3px 0 0 -4px;
   }
 
   .cursor.visible {
-    opacity: 1;
+    display: block;
   }
 
-  .cursor-ring {
-    position: absolute;
-    width: 2rem;
-    height: 2rem;
-    border: 2px solid #fff;
-    transform: translate(-50%, -50%) rotate(45deg) scale(1);
-    transition:
-      transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
-      border-radius 0.22s ease;
-    translate: var(--x) var(--y);
-  }
-
-  .cursor-dot {
-    position: absolute;
-    width: 0.45rem;
-    height: 0.45rem;
-    background: #fff;
-    transform: translate(-50%, -50%);
-    translate: var(--x) var(--y);
-    transition: transform 0.15s ease;
-  }
-
-  .cursor.active .cursor-ring {
-    transform: translate(-50%, -50%) rotate(45deg) scale(1.5);
-  }
-
-  .cursor.pressed .cursor-ring {
-    transform: translate(-50%, -50%) rotate(45deg) scale(0.75);
-  }
-
-  .cursor.pressed .cursor-dot {
-    transform: translate(-50%, -50%) scale(1.8);
+  .cursor.link {
+    background-image: url('/cursors/link.png');
+    margin: -6px 0 0 -6px;
   }
 
   @media (pointer: coarse) {

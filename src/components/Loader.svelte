@@ -1,23 +1,15 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import phantomSrc from '../assets/Phantom.mp4'
 
   type Phase = 'entering' | 'covering' | 'exiting' | 'done'
 
-  interface BeforeSwapEvent extends Event {
-    newDocument: Document
-    direction: string
-    resume: () => void
-  }
-
   let phase: Phase = $state('covering')
 
-  const ENTER_DURATION = 600
   const HOLD_DURATION = 280
   const EXIT_DURATION = 720
 
   let timers: ReturnType<typeof setTimeout>[] = []
-  let enterComplete = false
-  let pendingSwapEvent: BeforeSwapEvent | null = null
 
   function clearTimers() {
     timers.forEach(clearTimeout)
@@ -38,8 +30,6 @@
   }
 
   function onNavigationStart() {
-    enterComplete = false
-    pendingSwapEvent = null
     clearTimers()
     document.body.style.overflow = 'hidden'
     phase = 'entering'
@@ -49,22 +39,6 @@
         phase = 'covering'
       })
     })
-
-    const enterTimer = setTimeout(() => {
-      enterComplete = true
-      if (pendingSwapEvent) {
-        pendingSwapEvent.resume()
-        pendingSwapEvent = null
-      }
-    }, ENTER_DURATION)
-    timers.push(enterTimer)
-  }
-
-  function onBeforeSwap(event: Event) {
-    if (!enterComplete) {
-      event.preventDefault()
-      pendingSwapEvent = event as BeforeSwapEvent
-    }
   }
 
   function onNavigationEnd() {
@@ -77,7 +51,6 @@
     scheduleExit()
 
     document.addEventListener('astro:before-preparation', onNavigationStart)
-    document.addEventListener('astro:before-swap', onBeforeSwap)
     document.addEventListener('astro:page-load', onNavigationEnd)
 
     return () => {
@@ -87,7 +60,6 @@
         'astro:before-preparation',
         onNavigationStart,
       )
-      document.removeEventListener('astro:before-swap', onBeforeSwap)
       document.removeEventListener('astro:page-load', onNavigationEnd)
     }
   })
@@ -105,28 +77,17 @@
   <div class="panel panel-front"></div>
 
   <div class="loader-inner">
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="62"
-      height="22"
-      viewBox="0 0 62 22"
-      class="logo-svg"
-    >
-      <path
-        d="M60.493,3.675,49.176,14.992,37.684,3.5,26.309,14.817,15.05,3.558,3.5,15.167"
-        transform="translate(-1.019 1.443)"
-        fill="none"
-        stroke="currentColor"
-        stroke-miterlimit="10"
-        stroke-width="7"
-      />
-      <g class="rects">
-        <rect width="7" height="7" x="-9" y="24"></rect>
-        <rect width="7" height="7" x="66" y="-9"></rect>
-        <rect width="7" height="7" x="66" y="-9"></rect>
-      </g>
-    </svg>
+    <video
+      class="phantom-video"
+      src={phantomSrc}
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+    ></video>
   </div>
+
 </div>
 
 <style>
@@ -247,13 +208,13 @@
   }
 
   .entering .loader-inner {
-    transform: translate(-50%, -50%) rotate(-5deg) scale(0.6);
+    transform: translate(-50%, -50%) rotate(-5deg);
     opacity: 0;
     transition: none;
   }
 
   .covering .loader-inner {
-    transform: translate(-50%, -50%) rotate(-5deg) scale(1);
+    transform: translate(-50%, -50%) rotate(-5deg);
     opacity: 1;
   }
 
@@ -266,85 +227,10 @@
     opacity: 0;
   }
 
-  .logo-svg {
-    width: 62px;
-    height: auto;
-    overflow: visible;
-    transform: rotate(5deg);
-    filter: drop-shadow(0.18rem 0.18rem 0 var(--p5-red));
-  }
-
-  .logo-svg path {
-    stroke-dasharray: 81px 100px;
-    stroke-dashoffset: -99px;
-    animation: snake 2s linear infinite;
-  }
-
-  @keyframes snake {
-    0%,
-    19% {
-      stroke-dashoffset: -81px;
-    }
-    50%,
-    100% {
-      stroke-dashoffset: 81px;
-    }
-  }
-
-  .rects rect {
-    fill: currentColor;
-  }
-
-  .rects rect:nth-child(1) {
-    animation: drop-in 2.4s cubic-bezier(0.32, 0, 0.67, 0) infinite;
-    transform-origin: -9px 24px;
-  }
-  .rects rect:nth-child(2) {
-    animation: drop-out 2.4s cubic-bezier(0.33, 1, 0.68, 1) infinite;
-    transform-origin: 66px -9px;
-  }
-  .rects rect:nth-child(3) {
-    animation: drop-out-2 2.4s cubic-bezier(0.33, 1, 0.68, 1) infinite;
-    transform-origin: 66px -9px;
-  }
-
-  @keyframes drop-in {
-    0% {
-      transform: translate3d(-20px, 20px, 0) scale(0.1);
-    }
-    20% {
-      transform: translate3d(10px, -10px, 0) scale(1);
-    }
-    20.01%,
-    100% {
-      transform: scale(0);
-    }
-  }
-
-  @keyframes drop-out {
-    0%,
-    49.99% {
-      transform: translate3d(20px, -20px, 0) scale(0);
-    }
-    50% {
-      transform: translate3d(-10px, 10px, 0) scale(1);
-    }
-    80%,
-    100% {
-      transform: translate3d(15px, -15px, 0) scale(0);
-    }
-  }
-
-  @keyframes drop-out-2 {
-    0%,
-    49.99% {
-      transform: translate3d(20px, -20px, 0) scale(0);
-    }
-    50% {
-      transform: translate3d(-10px, 10px, 0) scale(1);
-    }
-    100% {
-      transform: translate3d(10px, -20px, 0) scale(0);
-    }
+  .phantom-video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
   }
 </style>

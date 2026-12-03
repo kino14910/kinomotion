@@ -1,5 +1,5 @@
 import sharp from 'sharp'
-import { readdir, stat, mkdir } from 'node:fs/promises'
+import { stat, mkdir } from 'node:fs/promises'
 import { join, dirname, basename, extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 

@@ -186,6 +186,8 @@
         role="button"
         tabindex="0"
         aria-label="Next Card"
+        data-sfx-hover="off"
+        data-sfx-click="/assets/pokers/card_draw.wav"
       >
         <img
           src="/assets/pokers/poker-back.webp"
