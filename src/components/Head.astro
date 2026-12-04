@@ -32,6 +32,7 @@ const metaDescription = description ?? SITE_DESCRIPTION
 const ogImage = await getOgImage(image)
 const imageURL = new URL(ogImage.src, Astro.site).toString()
 const isHomePage = Astro.url.pathname === '/' || Astro.url.pathname === ''
+const isAboutPage = Astro.url.pathname.startsWith('/about')
 const isNotePage = Astro.url.pathname.startsWith('/note')
 const pageTitle = isHomePage
   ? `${SITE_TITLE} - 前端交互实验室`
@@ -61,6 +62,24 @@ const pageTitle = isHomePage
   type="font/woff"
   crossorigin
 />
+{isHomePage && (
+  <link
+    rel="preload"
+    href="/assets/menus/video-bg.mp4"
+    as="video"
+    type="video/mp4"
+    fetchpriority="high"
+  />
+)}
+{isAboutPage && (
+  <link
+    rel="preload"
+    href="/assets/menus/about-bg.mp4"
+    as="video"
+    type="video/mp4"
+    fetchpriority="high"
+  />
+)}
 {
   isNotePage && (
     <link
@@ -125,5 +144,25 @@ const pageTitle = isHomePage
     root.classList.add('theme-dark')
   } else {
     root.classList.remove('theme-dark')
+  }
+</script>
+
+<script>
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    type IdleWindow = Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
+    }
+
+    const register = () => {
+      const run = () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {})
+      }
+      const idle = (window as IdleWindow).requestIdleCallback
+      if (idle) idle(run, { timeout: 4000 })
+      else window.setTimeout(run, 2000)
+    }
+
+    if (document.readyState === 'complete') register()
+    else window.addEventListener('load', register, { once: true })
   }
 </script>

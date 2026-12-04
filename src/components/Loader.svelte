@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { resetAssetsReady, whenAssetsReady } from '@/lib/assets'
   import phantomSrc from '../assets/Phantom.mp4'
 
   type Phase = 'entering' | 'covering' | 'exiting' | 'done'
@@ -10,6 +11,7 @@
   const EXIT_DURATION = 720
 
   let timers: ReturnType<typeof setTimeout>[] = []
+  let exitScheduled = false
 
   function clearTimers() {
     timers.forEach(clearTimeout)
@@ -29,8 +31,21 @@
     timers.push(exitTimer, doneTimer)
   }
 
+  async function beginExit() {
+    if (exitScheduled) return
+    exitScheduled = true
+
+    const path = window.location.pathname.replace(/\/+$/, '') || '/'
+    const needsAssets = path === '/' || path === '/index.html' || path === '/about'
+    if (needsAssets) await whenAssetsReady(3600)
+
+    scheduleExit()
+  }
+
   function onNavigationStart() {
     clearTimers()
+    exitScheduled = false
+    resetAssetsReady()
     document.body.style.overflow = 'hidden'
     phase = 'entering'
 
@@ -43,12 +58,12 @@
 
   function onNavigationEnd() {
     clearTimers()
-    scheduleExit()
+    void beginExit()
   }
 
   onMount(() => {
     document.body.style.overflow = 'hidden'
-    scheduleExit()
+    void beginExit()
 
     document.addEventListener('astro:before-preparation', onNavigationStart)
     document.addEventListener('astro:page-load', onNavigationEnd)

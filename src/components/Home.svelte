@@ -1,5 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import {
+    markAssetsReady,
+    preloadImage,
+    resetAssetsReady,
+    waitForFonts,
+    waitForVideo,
+  } from '@/lib/assets'
   import { playSfx } from '@/lib/sfx'
 
   const menu = [
@@ -15,6 +22,7 @@
   let videoError = $state(false)
   let clock = $state('')
   let wipeEl: HTMLElement
+  let bgVideoEl: HTMLVideoElement
 
   let transitioning = false
   let clockTimer: ReturnType<typeof setInterval>
@@ -165,16 +173,30 @@
 
   onMount(() => {
     document.documentElement.classList.add('p5-home')
+    resetAssetsReady()
     updateClock()
     clockTimer = setInterval(updateClock, 1000)
-    ready = true
 
     window.addEventListener('keydown', onKeydown)
     void import('gsap').then(({ default: gsap }) => {
       gsapInstance = gsap
     })
 
+    let cancelled = false
+    void (async () => {
+      await Promise.allSettled([
+        waitForFonts(),
+        waitForVideo(bgVideoEl),
+        preloadImage('/cursors/normal.png'),
+        preloadImage('/cursors/link.png'),
+      ])
+      if (cancelled) return
+      ready = true
+      markAssetsReady()
+    })()
+
     return () => {
+      cancelled = true
       document.documentElement.classList.remove('p5-home')
       clearInterval(clockTimer)
       window.removeEventListener('keydown', onKeydown)
@@ -187,6 +209,7 @@
     {#if !videoError}
       <video
         class="menu-video"
+        bind:this={bgVideoEl}
         src="/assets/menus/video-bg.mp4"
         autoplay
         muted

@@ -1,5 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import {
+    markAssetsReady,
+    preloadImage,
+    resetAssetsReady,
+    waitForFonts,
+    waitForVideo,
+  } from '@/lib/assets'
   import { playSfx } from '@/lib/sfx'
 
   const chars = [
@@ -65,6 +72,7 @@
   let revealed = $state(false)
   let navigating = false
   let firstChange = true
+  let bgVideoEl: HTMLVideoElement
 
   function setActive(index: number, fromKey = false) {
     const next = Math.max(0, Math.min(labels.length - 1, index))
@@ -117,22 +125,34 @@
 
   onMount(() => {
     document.documentElement.classList.add('p5-about')
-    const timer = setTimeout(() => {
-      mounted = true
-      firstChange = false
-    }, 60)
+    resetAssetsReady()
     window.addEventListener('keydown', onKeydown)
 
+    let cancelled = false
+    void (async () => {
+      await Promise.allSettled([
+        waitForFonts(),
+        waitForVideo(bgVideoEl),
+        ...chars.map(src => preloadImage(src)),
+        ...portraits.map(src => preloadImage(src)),
+        preloadImage('/assets/about/me.webp'),
+      ])
+      if (cancelled) return
+      mounted = true
+      firstChange = false
+      markAssetsReady()
+    })()
+
     return () => {
+      cancelled = true
       document.documentElement.classList.remove('p5-about')
-      clearTimeout(timer)
       window.removeEventListener('keydown', onKeydown)
     }
   })
 </script>
 
 <div class="menu-screen" class:mounted class:revealed>
-  <video class="bg-video" src="/assets/menus/about-bg.mp4" autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"></video>
+  <video class="bg-video" bind:this={bgVideoEl} src="/assets/menus/about-bg.mp4" autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"></video>
 
   {#if revealed}
     {#key active}
