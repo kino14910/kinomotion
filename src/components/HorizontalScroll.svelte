@@ -217,7 +217,7 @@
           </div>
         {:else}
           <div class="horizontal-item-text c-dark-green-tint-1">
-            Since I was 7 years old and had my first experience with kart racing, I’ve worked
+            Since I was 17 years old and had my first experience with programming, I’ve worked
             tirelessly to make that dream come true.
           </div>
         {/if}
