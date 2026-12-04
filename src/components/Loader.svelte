@@ -19,6 +19,7 @@
   }
 
   function scheduleExit() {
+    clearTimers()
     const exitTimer = setTimeout(() => {
       phase = 'exiting'
     }, HOLD_DURATION)
@@ -57,7 +58,6 @@
   }
 
   function onNavigationEnd() {
-    clearTimers()
     void beginExit()
   }
 

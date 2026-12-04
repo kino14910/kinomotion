@@ -154,12 +154,13 @@
 <div class="menu-screen" class:mounted class:revealed>
   <video class="bg-video" bind:this={bgVideoEl} src="/assets/menus/about-bg.mp4" autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"></video>
 
-  {#if revealed}
-    {#key active}
-      <div class="sc-dim"></div>
-      <div class="sc-reveal-panel mounted">
-        <div class="panel-inner">
-          <div class="content">
+  <div class="sc-dim" class:revealed></div>
+
+  <div class="sc-reveal-panel" class:revealed aria-hidden={!revealed} inert={!revealed}>
+    <div class="panel-inner">
+      <div class="content">
+        {#key active}
+          <div class="reveal-content">
             <div class="heading">
               <h1 class="screen-head">
                 <span class="ransom" class:compact={headingLetters.length > 7} aria-label={sections[active].label}>
@@ -208,13 +209,14 @@
               </div>
             </article>
           </div>
-        </div>
+        {/key}
       </div>
-      <div class="sc-main-portrait-shell mounted">
-        <img class="sc-main-portrait" src={portraits[active]} alt="" />
-      </div>
-    {/key}
-  {/if}
+    </div>
+  </div>
+
+  <div class="sc-main-portrait-shell" class:revealed>
+    <img class="sc-main-portrait" src={portraits[active]} alt="" />
+  </div>
 
   <div class="sc-root" role="navigation" aria-label="About sections">
     {#each labels as label, i}
@@ -329,45 +331,21 @@
     z-index: 10;
     background: rgb(13 13 13 / 0.68);
     pointer-events: none;
-    animation: sc-dim-in 0.32s ease-out;
+    opacity: 0;
+    transition: opacity 0.32s ease-out;
   }
 
-  @keyframes sc-dim-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
+  .sc-dim.revealed {
+    opacity: 1;
   }
 
-  @keyframes sc-reveal-panel-in {
-    0% {
-      opacity: 0;
-      transform: translateX(-120px) rotate(-14deg) scaleX(0.72);
-    }
-    60% {
-      opacity: 0.98;
-      transform: translateX(18px) rotate(-2deg) scaleX(1.03);
-    }
-    100% {
-      opacity: 0.97;
-      transform: translateX(0) rotate(-4deg) scaleX(1);
-    }
+  .reveal-content {
+    animation: reveal-content-in 0.28s ease both;
   }
 
-  @keyframes sc-portrait-in {
-    0% {
-      opacity: 0;
-      transform: translateX(78px) skewX(-8deg) scale(0.94);
-      filter: blur(8px);
-    }
-    55% {
-      opacity: 0.8;
-      transform: translateX(-8px) skewX(-8deg) scale(1.015);
-      filter: blur(0);
-    }
-    100% {
-      opacity: 1;
-      transform: translateX(0) skewX(-8deg) scale(1);
-      filter: blur(0);
-    }
+  @keyframes reveal-content-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   .sc-main-portrait-shell {
@@ -380,14 +358,17 @@
     overflow: hidden;
     pointer-events: none;
     opacity: 0;
-    transform: translateX(24px) skewX(-8deg) scale(0.98);
-    transition: opacity 0.35s ease, transform 0.35s ease;
+    transform: translateX(78px) skewX(-8deg) scale(0.94);
+    transition:
+      opacity 0.35s ease,
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+    backface-visibility: hidden;
   }
 
-  .sc-main-portrait-shell.mounted {
+  .sc-main-portrait-shell.revealed {
     opacity: 1;
     transform: translateX(0) skewX(-8deg) scale(1);
-    animation: sc-portrait-in 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .sc-main-portrait {
@@ -414,15 +395,24 @@
       18px 0 0 rgb(217 35 35 / 0.82),
       28px 0 0 rgb(255 255 255 / 0.26);
     opacity: 0;
-    transform: translateX(-40px) rotate(-14deg);
+    transform: translateX(-120px) rotate(-14deg) scaleX(0.72);
     transform-origin: left bottom;
-    transition: opacity 0.3s ease, transform 0.35s ease;
+    transition:
+      opacity 0.3s ease,
+      transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+    backface-visibility: hidden;
   }
 
-  .sc-reveal-panel.mounted {
+  .sc-reveal-panel.revealed {
     opacity: 0.97;
-    transform: translateX(0) rotate(-4deg);
-    animation: sc-reveal-panel-in 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateX(0) rotate(-4deg) scaleX(1);
+  }
+
+  .sc-reveal-panel:not(.revealed) .panel-inner,
+  .sc-reveal-panel:not(.revealed) .back-hint,
+  .sc-reveal-panel:not(.revealed) :global(a) {
+    pointer-events: none;
   }
 
   .sc-reveal-panel::before {
@@ -952,6 +942,18 @@
 
     .sc-main-portrait-shell {
       display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sc-dim,
+    .sc-reveal-panel,
+    .sc-main-portrait-shell {
+      transition: none;
+    }
+
+    .reveal-content {
+      animation: none;
     }
   }
 </style>
